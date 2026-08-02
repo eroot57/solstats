@@ -21,7 +21,7 @@ const executor: FetcherExecutor = async (owner: string, cache: Cache) => {
     networkId: NetworkId.solana,
   });
 
-  if (!realmData) throw new Error('Realm data not cached');
+  if (!realmData) return [];
 
   const splGovPrograms = realmData.govPrograms;
   const registrarById: Map<string, RegistrarInfo> = new Map();

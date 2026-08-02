@@ -21,11 +21,11 @@ const executor: FetcherExecutor = async (owner: string, cache: Cache) => {
 
   const adminOrgs = await getAdminOrgs(connection, owner);
 
-  if (!adminOrgs.length) return [];
+  if (!adminOrgs || !adminOrgs.length) return [];
 
   const escrowAccounts = await getEscrows(connection, adminOrgs);
 
-  if (!escrowAccounts.length) return [];
+  if (!escrowAccounts || !escrowAccounts.length) return [];
 
   const { loansLent, loansBorrowed } = await getLoanVaults(
     connection,

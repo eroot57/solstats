@@ -32,8 +32,8 @@ const executor: FetcherExecutor = async (owner: string, cache: Cache) => {
     cache.getTokenPrice(solanaNativeAddress, NetworkId.solana),
   ]);
 
-  if (!collections.length) throw new Error('Collections not cached');
-  if (!solTokenPrice) throw new Error('Sol price not cached');
+  if (!collections || !collections.length) return [];
+  if (!solTokenPrice) return [];
 
   const elementRegistry = new ElementRegistry(NetworkId.solana, platformId);
 

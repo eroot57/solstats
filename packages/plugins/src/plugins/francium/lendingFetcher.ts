@@ -35,7 +35,7 @@ const executor: FetcherExecutor = async (owner: string, cache: Cache) => {
     networkId: NetworkId.solana,
   });
 
-  if (!lendingPoolInfos) throw new Error('Lending pools not cached');
+  if (!lendingPoolInfos) return [];
 
   const assets = lendingPoolInfos
     .map((info) => {

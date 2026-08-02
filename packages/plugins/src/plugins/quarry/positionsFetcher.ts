@@ -91,7 +91,7 @@ const executor: FetcherExecutor = async (owner: string, cache: Cache) => {
   );
 
   const allRewarders = await rewardersMemo.getItem(cache);
-  if (!allRewarders) throw new Error('Rewarders not cached');
+  if (!allRewarders || !allRewarders.length) return [];
 
   const positions = calculatePositions(
     mergeMinerAccounts,

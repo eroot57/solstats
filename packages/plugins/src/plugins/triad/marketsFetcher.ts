@@ -55,7 +55,7 @@ const executor: FetcherExecutor = async (owner: string, cache: Cache) => {
   if (accounts.length === 0) return [];
 
   const markets = await marketsMemo.getItem(cache);
-  if (!markets) throw new Error('Markets not cached');
+  if (!markets || !markets.length) return [];
 
   const elementRegistry = new ElementRegistry(NetworkId.solana, platformId);
 

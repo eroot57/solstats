@@ -32,7 +32,7 @@ const executor: FetcherExecutor = async (owner: string, cache: Cache) => {
       networkId: NetworkId.solana,
     }
   );
-  if (!vaults) throw new Error('Vaults not cached');
+  if (!vaults || !vaults.length) return [];
 
   const tokenPriceById = await cache.getTokenPricesAsMap(
     vaults.map((vault) => vault.base.sharesMint.toString()),

@@ -32,7 +32,7 @@ const executor: FetcherExecutor = async (owner: string, cache: Cache) => {
     userFarmAccounts.map((acc) => acc.poolId.toString()),
     { prefix: `${platformId}/farm`, networkId: NetworkId.solana }
   );
-  if (!farmsInfo) throw new Error('Farms info not cached');
+  if (!farmsInfo) return [];
 
   const farmsInfoMap: Map<string, FarmInfo> = new Map();
   farmsInfo.forEach((farmInfo) =>

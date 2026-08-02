@@ -17,9 +17,22 @@ const executor: AirdropFetcherExecutor = async (owner: string) => {
   const input = JSON.stringify({ walletAddress }); // {"walletAddress":"..."}
 
   const encodedInput = encodeURIComponent(input);
-  const res: AxiosResponse<AirdropResponse> = await axios.get(
-    airdropApi + encodedInput
-  );
+  let res: AxiosResponse<AirdropResponse>;
+  try {
+    res = await axios.get(airdropApi + encodedInput);
+  } catch (e) {
+    return getAirdropRaw({
+      statics: airdropStatics,
+      items: [
+        {
+          amount: 0,
+          isClaimed: false,
+          label: 'GRASS',
+          address: grassMint,
+        },
+      ],
+    });
+  }
 
   if (!res.data.result.data)
     return getAirdropRaw({

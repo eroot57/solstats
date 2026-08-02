@@ -42,23 +42,25 @@ export async function getLenders(
   conn: Connection,
   owner: string
 ): Promise<ParsedAccount<EarnLender>[]> {
-  return getParsedProgramAccounts(conn, earnLenderBeet, plutoProgramId, [
-    {
-      memcmp: {
-        bytes: 'JvCR7VD2GeP',
-        offset: 0,
+  return (
+    await getParsedProgramAccounts(conn, earnLenderBeet, plutoProgramId, [
+      {
+        memcmp: {
+          bytes: 'JvCR7VD2GeP',
+          offset: 0,
+        },
       },
-    },
-    {
-      dataSize: earnLenderDataSize,
-    },
-    {
-      memcmp: {
-        offset: 16,
-        bytes: owner,
+      {
+        dataSize: earnLenderDataSize,
       },
-    },
-  ]);
+      {
+        memcmp: {
+          offset: 16,
+          bytes: owner,
+        },
+      },
+    ])
+  ) || [];
 }
 
 export async function getAllLeverage(): Promise<
@@ -86,26 +88,28 @@ export async function getLeverageObligations(
   conn: Connection,
   owner: string
 ): Promise<ParsedAccount<LeverageObligation>[]> {
-  return getParsedProgramAccounts(
-    conn,
-    leverageObligationBeet,
-    plutoProgramId,
-    [
-      {
-        memcmp: {
-          bytes: 'VEdzkJnDweW',
-          offset: 0,
+  return (
+    await getParsedProgramAccounts(
+      conn,
+      leverageObligationBeet,
+      plutoProgramId,
+      [
+        {
+          memcmp: {
+            bytes: 'VEdzkJnDweW',
+            offset: 0,
+          },
         },
-      },
-      {
-        dataSize: leverageObligationDataSize,
-      },
-      {
-        memcmp: {
-          offset: 16,
-          bytes: owner,
+        {
+          dataSize: leverageObligationDataSize,
         },
-      },
-    ]
-  );
+        {
+          memcmp: {
+            offset: 16,
+            bytes: owner,
+          },
+        },
+      ]
+    )
+  ) || [];
 }

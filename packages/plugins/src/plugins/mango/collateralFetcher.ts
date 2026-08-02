@@ -39,7 +39,7 @@ const executor: FetcherExecutor = async (owner: string, cache: Cache) => {
     prefix: platformId,
     networkId: NetworkId.solana,
   });
-  if (!banks) throw new Error('Banks not cached');
+  if (!banks || !banks.length) return [];
 
   const tokensMints: Set<string> = new Set();
   const bankByIndex: Map<number, BankEnhanced> = new Map();

@@ -41,7 +41,7 @@ const executor: FetcherExecutor = async (owner: string, cache: Cache) => {
     }),
   ]);
 
-  if (!configAccount) throw new Error('Staking config not cached');
+  if (!configAccount) return [];
 
   if (!tokenPrice) throw new Error('Foxy price not found');
 

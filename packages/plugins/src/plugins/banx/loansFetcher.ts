@@ -92,9 +92,9 @@ const executor: FetcherExecutor = async (owner: string, cache: Cache) => {
       ),
     ]);
 
-  if (!splMarkets) throw new Error('SPL Markets not cached');
-  if (!nftMarkets) throw new Error('NFT Markets not cached');
-  if (!solTokenPrice) throw new Error('SOL Price not cached');
+  if (!splMarkets) return [];
+  if (!nftMarkets) return [];
+  if (!solTokenPrice) return [];
 
   const elementRegistry = new ElementRegistry(NetworkId.solana, platformId);
   accounts.forEach((account, i) => {

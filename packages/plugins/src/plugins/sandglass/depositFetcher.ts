@@ -29,7 +29,7 @@ const executor: FetcherExecutor = async (owner: string, cache: Cache) => {
     prefix: platformId,
     networkId: NetworkId.solana,
   });
-  if (!marketsInfos) throw new Error('Markets info not cached.');
+  if (!marketsInfos) return [];
 
   const marketInfoById: Map<string, MarketInfo> = new Map();
   marketsInfos.forEach((marketInfo) =>

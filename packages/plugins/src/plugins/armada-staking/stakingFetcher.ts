@@ -22,7 +22,7 @@ const executor: FetcherExecutor = async (owner: string, cache: Cache) => {
     prefix: platformId,
     networkId: NetworkId.solana,
   });
-  if (!pools) throw new Error('No pools cached');
+  if (!pools) return [];
 
   const mintByPool: Map<string, string> = new Map();
   pools.forEach((pool) => mintByPool.set(pool.pubkey, pool.mint));

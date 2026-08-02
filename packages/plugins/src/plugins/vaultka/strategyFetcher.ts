@@ -43,7 +43,7 @@ const executor: FetcherExecutor = async (owner: string, cache: Cache) => {
     prefix: platformId,
     networkId: NetworkId.solana,
   });
-  if (!strategiesInfo) throw new Error('Strategies not cached');
+  if (!strategiesInfo) return [];
 
   const elementRegistry = new ElementRegistry(NetworkId.solana, platformId);
 

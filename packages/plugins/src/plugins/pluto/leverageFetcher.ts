@@ -35,10 +35,10 @@ const executor: FetcherExecutor = async (owner: string, cache: Cache) => {
   const client = getClientSolana();
 
   const accounts = await getLeverageObligations(client, owner);
-  if (!accounts.length) return [];
+  if (!accounts || !accounts.length) return [];
 
   const vaults = await leverageVaultsMemo.getItem(cache);
-  if (!vaults.length) throw new Error('Vaults not cached');
+  if (!vaults || !vaults.length) return [];
 
   // used only for vault name, non necessary
   const vaultsApi = await leverageVaultsApiMemo.getItem(cache);

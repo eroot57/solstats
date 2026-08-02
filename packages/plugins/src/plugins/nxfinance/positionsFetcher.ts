@@ -47,8 +47,8 @@ const executor: FetcherExecutor = async (owner: string, cache: Cache) => {
     lendingPoolsMemo.getItem(cache),
     solayerPoolsMemo.getItem(cache),
   ]);
-  if (!lendingPools) throw new Error('Lending pools missing in cache.');
-  if (!solayerPools) throw new Error('Solayer pools missing in cache.');
+  if (!lendingPools || !lendingPools.length) return [];
+  if (!solayerPools || !solayerPools.length) return [];
 
   const [
     lendingAccounts,

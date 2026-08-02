@@ -36,7 +36,7 @@ const executor: FetcherExecutor = async (owner: string, cache: Cache) => {
       networkId: NetworkId.solana,
     }
   );
-  if (!lendings) throw new Error('Lendings not cached');
+  if (!lendings) return [];
 
   const elementRegistry = new ElementRegistry(NetworkId.solana, platformId);
   const element = elementRegistry.addElementMultiple({

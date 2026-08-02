@@ -32,8 +32,8 @@ const executor: FetcherExecutor = async (owner: string, cache: Cache) => {
     nftMarketsMemo.getItem(cache),
   ]);
 
-  if (!splMarkets) throw new Error('SPL Markets not cached');
-  if (!nftMarkets) throw new Error('NFT Markets not cached');
+  if (!splMarkets) return [];
+  if (!nftMarkets) return [];
 
   const elementRegistry = new ElementRegistry(NetworkId.solana, platformId);
 

@@ -16,7 +16,7 @@ const executor: FetcherExecutor = async (owner: string, cache: Cache) => {
     prefix: platformId,
     networkId: NetworkId.solana,
   });
-  if (!farms) throw new Error('Farms not cached.');
+  if (!farms || !farms.length) return [];
 
   const farmsById: Map<string, FormattedFarm> = new Map();
   const farmsMint: string[] = [];

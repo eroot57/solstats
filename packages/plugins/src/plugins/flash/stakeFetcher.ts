@@ -38,8 +38,8 @@ const executor: FetcherExecutor = async (owner: string, cache: Cache) => {
       networkId: NetworkId.solana,
     }),
   ]);
-  if (!poolsInfo) throw new Error('Pools not cached');
-  if (!custodiesInfo) throw new Error('Custodies not cached');
+  if (!poolsInfo || !poolsInfo.length) return [];
+  if (!custodiesInfo || !custodiesInfo.length) return [];
 
   const custodiesByPool: Map<string, CustodyInfo> = new Map();
   custodiesInfo.forEach((custody) =>

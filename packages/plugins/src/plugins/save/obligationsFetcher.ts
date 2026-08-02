@@ -34,7 +34,7 @@ const executor: FetcherExecutor = async (owner: string, cache: Cache) => {
     prefix: platformId,
     networkId: NetworkId.solana,
   });
-  if (!markets) throw new Error('Markets not cached.');
+  if (!markets || !markets.length) return [];
 
   const marketsByAddress: Map<string, MarketInfo> = new Map();
   markets.forEach((market) => {
@@ -63,7 +63,7 @@ const executor: FetcherExecutor = async (owner: string, cache: Cache) => {
       networkId: NetworkId.solana,
     }
   );
-  if (!reservesInfos) throw new Error('Reserves not cached.');
+  if (!reservesInfos || !reservesInfos.length) return [];
 
   const reserveByAddress: Map<string, ReserveInfo> = new Map();
   reservesInfos.forEach((reserveInfo) => {

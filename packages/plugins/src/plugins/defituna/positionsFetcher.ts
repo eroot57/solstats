@@ -50,7 +50,7 @@ const executor: FetcherExecutor = async (owner: string, cache: Cache) => {
     poolsMemo.getItem(cache),
   ]);
 
-  if (!lendingPools) throw new Error('Lending pools not cached');
+  if (!lendingPools || !lendingPools.length) return [];
 
   const elementRegistry = new ElementRegistry(NetworkId.solana, platformId);
 

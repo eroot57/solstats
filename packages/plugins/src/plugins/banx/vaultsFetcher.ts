@@ -29,7 +29,7 @@ const executor: FetcherExecutor = async (owner: string, cache: Cache) => {
   if (!accounts.length) return [];
 
   const vaults = await vaultsMemo.getItem(cache);
-  if (!vaults) throw new Error('Vaults not cached');
+  if (!vaults || vaults.size === 0) return [];
 
   const elementRegistry = new ElementRegistry(NetworkId.solana, platformId);
 

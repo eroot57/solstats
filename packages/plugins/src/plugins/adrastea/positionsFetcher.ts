@@ -27,8 +27,8 @@ const executor: FetcherExecutor = async (owner: string, cache: Cache) => {
     usdcPositionsMemo.getItem(cache),
   ]);
 
-  const jlpPosition = jlpPositions.find((p) => p.owner === owner);
-  const usdcPosition = usdcPositions.find((p) => p.owner === owner);
+  const jlpPosition = jlpPositions?.find((p) => p.owner === owner);
+  const usdcPosition = usdcPositions?.find((p) => p.owner === owner);
 
   if (!jlpPosition && !usdcPosition) return [];
 

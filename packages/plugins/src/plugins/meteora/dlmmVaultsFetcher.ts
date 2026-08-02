@@ -41,7 +41,7 @@ const executor: FetcherExecutor = async (owner: string, cache: Cache) => {
     prefix: platformId,
     networkId: NetworkId.solana,
   });
-  if (!vaults) throw new Error('Vaults not cached');
+  if (!vaults || Object.keys(vaults).length === 0) return [];
 
   const time = Date.now();
 

@@ -41,7 +41,7 @@ const executor: FetcherExecutor = async (owner: string, cache: Cache) => {
     prefix: platformId,
     networkId: NetworkId.solana,
   });
-  if (!marketsInfos) throw new Error('No markets cached.');
+  if (!marketsInfos || !marketsInfos.length) return [];
 
   const oraclesPubkeys: PublicKey[] = [];
   const MarketById: Map<string, MarketInfo> = new Map();

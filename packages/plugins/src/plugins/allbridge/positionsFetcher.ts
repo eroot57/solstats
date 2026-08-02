@@ -35,7 +35,7 @@ const executor: FetcherExecutor = async (owner: string, cache: Cache) => {
 
   const poolInfo = await poolInfoMemo.getItem(cache);
 
-  if (!poolInfo) throw new Error('Pool info not cached');
+  if (!poolInfo) return [];
 
   const userDepositPublicKeys = getUserDepositPublicKeys(poolInfo, owner);
 

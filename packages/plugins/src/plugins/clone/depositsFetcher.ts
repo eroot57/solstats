@@ -29,7 +29,7 @@ const executor: FetcherExecutor = async (owner: string, cache: Cache) => {
     prefix: platformId,
     networkId: NetworkId.solana,
   });
-  if (!pools) throw new Error('No pools cached');
+  if (!pools) return [];
 
   const tokenPriceById = await cache.getTokenPricesAsMap(
     [...pools.map((pool) => pool.assetInfo.onassetMint), usdcSolanaMint],

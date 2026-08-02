@@ -25,7 +25,7 @@ const executor: FetcherExecutor = async (owner: string, cache: Cache) => {
     prefix: platformId,
     networkId: NetworkId.solana,
   });
-  if (!farmsInfo) throw new Error('Farms not cached.');
+  if (!farmsInfo) return [];
 
   const farmsById = arrayToMap(farmsInfo, 'pubkey');
 

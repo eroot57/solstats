@@ -66,8 +66,8 @@ const executor: FetcherExecutor = async (
       positionRequestFilters(owner)
     ),
   ]);
-  if (!custodiesAccounts) throw new Error('No custodies cached');
-  if (!perpPoolsArr) throw new Error('No perp pools cached');
+  if (!custodiesAccounts || !custodiesAccounts.length) return [];
+  if (!perpPoolsArr || !perpPoolsArr.length) return [];
 
   const prAccountsObj: Record<
     string,

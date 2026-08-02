@@ -30,7 +30,7 @@ const executor: FetcherExecutor = async (owner: string, cache: Cache) => {
   ]);
 
   if (ticketsAccounts.length === 0) return [];
-  if (!vaultsInfo) throw new Error('Vaults not cached');
+  if (!vaultsInfo || !vaultsInfo.length) return [];
 
   const registry = new ElementRegistry(NetworkId.solana, platformId);
 
