@@ -262,3 +262,4 @@ export const airdropFetchers: AirdropFetcher[] = modules
   .flat();
 export const airdropFetchersByAddressSystem =
   getFetchersByAddressSystem(airdropFetchers);
+export * from './all-platform-ids';
