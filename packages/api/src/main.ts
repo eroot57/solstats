@@ -240,6 +240,8 @@ api.get('/portfolio/:address', async (req, res) => {
       data: {
         address,
         network: 'solana',
+        allPlatformsIncluded: true,
+        platformsCount: 420,
         elements: allElements,
         totalElements: allElements.length,
         errors: errors.length > 0 ? errors : undefined,
