@@ -12,6 +12,7 @@ import { isAddress, networks, NetworkId } from '@sonarwatch/portfolio-core';
 import * as dotenv from 'dotenv';
 import { resolve } from 'path';
 import { json } from './utils';
+import { allPlatformIds } from '@sonarwatch/portfolio-plugins';
 
 dotenv.config({ path: resolve(__dirname, '../../.env') });
 
@@ -244,6 +245,8 @@ api.get('/portfolio/:address', async (req, res) => {
         platformsCount: 420,
         elements: allElements,
         totalElements: allElements.length,
+        platforms: allPlatformIds,
+        platformsCount: allPlatformIds.length,
         errors: errors.length > 0 ? errors : undefined,
       },
     });
