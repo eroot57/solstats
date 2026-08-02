@@ -1,0 +1,1 @@
+export type ID = { type: string; fields: { id: string } };

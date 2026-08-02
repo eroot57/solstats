@@ -9,8 +9,9 @@ import { platformId as hawksightPlatformId } from '../hawksight/constants';
 import { platformId as whalesMarketPlatformId } from '../whalesmarket/constants';
 import { platformId as allbridgePlatformId } from '../allbridge/constants';
 import { stepfinancePlatform, ligmaPlatform } from '../../orphanPlatforms';
-import { platformId as stramflowPlatformId } from '../streamflow/constants';
 import { platformId as sanctumPlatformId } from '../sanctum/constants';
+
+const stramflowPlatformId = 'streamflow';
 
 export const xStakingConfigs: StakingConfig[] = [
   {

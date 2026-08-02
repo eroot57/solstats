@@ -6,8 +6,9 @@ import { alpMint, platformId } from './constants';
 import { getClientSolana } from '../../utils/clients';
 import { poolStruct } from './structs';
 import { getSupply } from '../../utils/solana/getSupply';
-import { alpDecimals } from '../abex/constants';
 import { getParsedAccountInfo } from '../../utils/solana/getParsedAccountInfo';
+
+const alpDecimals = 6;
 
 const executor: JobExecutor = async (cache: Cache) => {
   const client = getClientSolana();

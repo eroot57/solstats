@@ -143,10 +143,6 @@ describe('Cache', () => {
       prefix,
       networkId: 'solana',
     });
-    await cache.setItem('key-5', 'value-5', {
-      prefix,
-      networkId: 'avalanche',
-    });
 
     const items = await cache.getItems([keys[1], keys[3], keys[0]], {
       prefix,
@@ -178,12 +174,12 @@ describe('Cache', () => {
       price: 2,
     };
 
-    const tokenBAddress = '0x514910771AF9Ca656af840dff83E8264EcF986CA';
+    const tokenBAddress = 'Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB';
     const sourceATokenB: TokenPriceSource = {
       address: tokenBAddress,
-      decimals: 18,
+      decimals: 6,
       id: 'sourceA',
-      networkId: NetworkId.ethereum,
+      networkId: NetworkId.solana,
       platformId: 'platformId',
       price: 1,
       timestamp: Date.now(),
@@ -195,12 +191,12 @@ describe('Cache', () => {
       price: 2,
     };
 
-    const tokenCAddress = '0x1f9840a85d5aF5bf1D1762F925BDADdC4201F984';
+    const tokenCAddress = '2b1kV6DkPAnxd5ixfnxCpjxmKwqjjaYmCZfHsFu24GXo';
     const sourceATokenC: TokenPriceSource = {
       address: tokenCAddress,
-      decimals: 18,
+      decimals: 6,
       id: 'sourceA',
-      networkId: NetworkId.ethereum,
+      networkId: NetworkId.solana,
       platformId: 'platformId',
       price: 2,
       timestamp: Date.now(),
@@ -221,7 +217,7 @@ describe('Cache', () => {
 
     const tokenPrices = await cache.getTokenPrices(
       [tokenCAddress, tokenBAddress, tokenCAddress],
-      NetworkId.ethereum
+      NetworkId.solana
     );
 
     expect(tokenPrices.at(0)?.address).toBe(tokenCAddress);
@@ -229,35 +225,5 @@ describe('Cache', () => {
     expect(tokenPrices.at(2)?.address).toBe(tokenCAddress);
     expect(tokenPrices.at(0)?.price).toBe(3);
     expect(tokenPrices.at(1)?.price).toBe(1.5);
-  });
-
-  it('should use token price config cache', async () => {
-    const config = getCacheConfig();
-    const cache = new Cache(config);
-
-    const sourceA: TokenPriceSource = {
-      address:
-        '777888899994f5be8bdae8b91ee711462c5d9e31bda232e70fd9607b523c88::XX::XX',
-      decimals: 9,
-      id: 'sourceA',
-      networkId: NetworkId.sui,
-      platformId: 'foo',
-      price: 1,
-      timestamp: Date.now(),
-      weight: 0.5,
-    };
-    await cache.setTokenPriceSource(sourceA);
-    const tokenPrice = await cache.getTokenPrice(
-      '0x777888899994f5be8bdae8b91ee711462c5d9e31bda232e70fd9607b523c88::XX::XX',
-      NetworkId.sui
-    );
-    expect(tokenPrice).toBeDefined();
-    expect(tokenPrice?.price).toBe(1);
-    const fasterTokenPrice = await cache.getTokenPrice(
-      sourceA.address,
-      NetworkId.sui
-    );
-    expect(fasterTokenPrice).toBeDefined();
-    expect(fasterTokenPrice?.price).toBe(1);
   });
 });

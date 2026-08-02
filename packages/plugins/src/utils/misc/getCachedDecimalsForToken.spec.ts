@@ -9,21 +9,21 @@ describe('getDecimalsForToken', () => {
       params: {},
     });
 
-    const networkId = NetworkId.sui;
+    const networkId = NetworkId.solana;
     const address =
-      '0x0ac4339286c11e75c35b63ded3d4a1920171ead6af77d25bd7bff7cfbd9fc641::movepump::MOVEPUMP';
-    const expectedDecimals = 9;
+      'EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v';
+    const expectedDecimals = 6;
 
-    const suiDecimals = await getCachedDecimalsForToken(
+    const solDecimals = await getCachedDecimalsForToken(
       cache,
       address,
       networkId
     );
 
-    expect(suiDecimals).not.toBeUndefined();
-    expect(suiDecimals).toBe(expectedDecimals);
+    expect(solDecimals).not.toBeUndefined();
+    expect(solDecimals).toBe(expectedDecimals);
 
-    const cachedSuiDecimals = await cache.getItem<number | null>(
+    const cachedSolDecimals = await cache.getItem<number | null>(
       formatTokenAddress(address, networkId),
       {
         prefix: 'decimalsfortoken',
@@ -31,15 +31,15 @@ describe('getDecimalsForToken', () => {
       }
     );
 
-    expect(cachedSuiDecimals).not.toBeUndefined();
-    expect(cachedSuiDecimals).toBe(expectedDecimals);
+    expect(cachedSolDecimals).not.toBeUndefined();
+    expect(cachedSolDecimals).toBe(expectedDecimals);
 
-    const suiDecimals2 = await getCachedDecimalsForToken(
+    const solDecimals2 = await getCachedDecimalsForToken(
       cache,
       address,
       networkId
     );
-    expect(suiDecimals2).not.toBeUndefined();
-    expect(suiDecimals2).toBe(expectedDecimals);
+    expect(solDecimals2).not.toBeUndefined();
+    expect(solDecimals2).toBe(expectedDecimals);
   });
 });

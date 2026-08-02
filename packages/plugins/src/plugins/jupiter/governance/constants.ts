@@ -1,7 +1,9 @@
 import { Platform } from '@sonarwatch/portfolio-core';
 import { AirdropStatics } from '../../../AirdropFetcher';
 import { jupDecimals, jupMint } from '../launchpad/constants';
-import { dbrDecimals, dbrMint } from '../../debridge/constants';
+
+const dbrDecimals = 6;
+const dbrMint = 'DBRiDgJAMsM95moTzJs7M9LnkGErpbv9v6CUR1DXnUu5';
 
 export const platformId = 'jupiter-governance';
 const platformName = 'Jupiter DAO';

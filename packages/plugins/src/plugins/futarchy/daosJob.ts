@@ -29,8 +29,11 @@ import {
   daoStruct,
   proposalStruct,
 } from './structs';
-import { shortenAddress } from '../scallop/helpers';
 import { getLpTokenSource } from '../../utils/misc/getLpTokenSource';
+
+function shortenAddress(address: string, start = 4, end = 4) {
+  return `${address.slice(0, start)}..${address.slice(-end)}`;
+}
 
 const executor: JobExecutor = async (cache: Cache) => {
   const client = getClientSolana();

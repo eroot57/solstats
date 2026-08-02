@@ -3,18 +3,15 @@ import {
   fetchers,
   getCache,
   getLlamaProtocolsJob,
-  jobs, platforms, runFetcher
+  jobs,
+  platforms,
+  runFetcher,
+  fetchersByAddressSystem,
 } from '@sonarwatch/portfolio-plugins';
-import { isAddress, networks } from '@sonarwatch/portfolio-core';
-import util from 'node:util';
-import durationForHumans from "packages/plugins/src/utils/misc/durationForHumans";
-import sleep from "packages/plugins/src/utils/misc/sleep";
+import { isAddress, networks, NetworkId } from '@sonarwatch/portfolio-core';
 import * as dotenv from 'dotenv';
 import { resolve } from 'path';
 import { json } from './utils';
-import * as fs from 'node:fs';
-import * as path from 'node:path';
-import { Data } from 'osmojs/tendermint/types/types';
 
 dotenv.config({ path: resolve(__dirname, '../../.env') });
 
@@ -22,72 +19,79 @@ const host = process.env['HOST'] ?? '0.0.0.0';
 const port = process.env['PORT'] ? Number(process.env['PORT']) : 8080;
 
 const app = express();
-
+app.use(express.json());
 
 const api = express.Router();
 
 const allJobs = [...jobs, getLlamaProtocolsJob(platforms)];
 
 /**
- * @openapi
- * /run/health:
- *   get:
- *     tags: [API Healthcheck]
- *     description: Healthcheck endpoint
- *     responses:
- *       200:
- *         description: Server is healthy.
- *       500:
- *         description: Server is unhealthy. The reason will be specified under data.
+ * Healthcheck endpoint
  */
 api.get('/health', (req, res) => {
   const missingEnvs: string[] = [];
 
-  const solanaRpcEnv = process.env['PORTFOLIO_SOLANA_RPC']
+  const solanaRpcEnv = process.env['PORTFOLIO_SOLANA_RPC'];
   if (!solanaRpcEnv) {
-    missingEnvs.push("PORTFOLIO_SOLANA_RPC")
+    missingEnvs.push('PORTFOLIO_SOLANA_RPC');
   }
-  const cacheConfigTypeEnv = process.env['CACHE_CONFIG_TYPE']
+  const cacheConfigTypeEnv = process.env['CACHE_CONFIG_TYPE'];
   if (!cacheConfigTypeEnv) {
-    missingEnvs.push("CACHE_CONFIG_TYPE")
+    missingEnvs.push('CACHE_CONFIG_TYPE');
   }
 
   if (missingEnvs.length > 0) {
     return json(res, {
       status: 500,
       message: 'API server is unhealthy. Missing ENV variables',
-      data: { missingEnvs }
-    })
+      data: { missingEnvs },
+    });
   }
 
   return json(res, {
     status: 200,
-    message: 'API server is healthy.',
+    message: 'Solana Portfolio Tracker API is healthy.',
     data: {
-      env: {
-        CACHE_CONFIG_HTTP_BASE: process.env['CACHE_CONFIG_OVERLAY_HTTP_BASES'],
-        CACHE_CONFIG_TYPE: process.env['CACHE_CONFIG_OVERLAY_HTTP_BASES']
-      }
-    }
-  })
+      version: '1.0.0',
+      network: 'solana',
+      plugins: platforms.length,
+      fetchers: fetchers.length,
+      jobs: jobs.length,
+    },
+  });
 });
 
 /**
- * @openapi
- * /jobs/{id}:
- *   get:
- *     tags: [Fetchers and Jobs]
- *     description: Runs a Job
- *     parameters:
- *       - in: path
- *         name: id
- *         required: true
- *         schema:
- *           type: string
- *         description: The Job ID
- *     responses:
- *       200:
- *         description: Runs a Job
+ * List all supported platforms
+ */
+api.get('/platforms', (req, res) => {
+  return json(res, {
+    status: 200,
+    message: 'Platforms retrieved',
+    data: platforms.map((p) => ({
+      id: p.id,
+      name: p.name,
+      image: p.image,
+    })),
+  });
+});
+
+/**
+ * List all jobs
+ */
+api.get('/jobs', (req, res) => {
+  return json(res, {
+    status: 200,
+    message: 'Jobs retrieved',
+    data: jobs.map((j) => ({
+      id: j.id,
+      labels: j.labels,
+    })),
+  });
+});
+
+/**
+ * Run a specific job
  */
 api.get('/jobs/:id', async (req, res) => {
   try {
@@ -97,8 +101,8 @@ api.get('/jobs/:id', async (req, res) => {
     if (!job) {
       return json(res, {
         status: 404,
-        message: `Job cannot be found: ${jobId}`
-      })
+        message: `Job not found: ${jobId}`,
+      });
     }
 
     const cache = getCache();
@@ -110,14 +114,143 @@ api.get('/jobs/:id', async (req, res) => {
     const duration = ((Date.now() - startDate) / 1000).toFixed(2);
     return json(res, {
       status: 200,
-      message: `Finished (${duration}s)`
-    })
+      message: `Job completed in ${duration}s`,
+    });
   } catch (exception) {
     return json(res, {
       status: 500,
       message: 'Internal Server Error',
-      exception
-    })
+      exception,
+    });
+  }
+});
+
+/**
+ * List all fetchers
+ */
+api.get('/fetchers', (req, res) => {
+  return json(res, {
+    status: 200,
+    message: 'Fetchers retrieved',
+    data: fetchers.map((f) => ({
+      id: f.id,
+      networkId: f.networkId,
+    })),
+  });
+});
+
+/**
+ * Run a fetcher for a wallet address
+ * Example: GET /run/fetcher/wallet-tokens-solana/AtwotQFfkAr3FFKpn3aq1ePBS1SHM67nE8vR5ej7cPS1
+ */
+api.get('/fetcher/:fetcherId/:address', async (req, res) => {
+  try {
+    const { fetcherId, address } = req.params;
+
+    const fetcher = fetchers.find((f) => f.id === fetcherId);
+    if (!fetcher) {
+      return json(res, {
+        status: 404,
+        message: `Fetcher not found: ${fetcherId}`,
+      });
+    }
+
+    // Validate address for the fetcher's network
+    const network = Object.values(networks).find(
+      (n) => n.id === fetcher.networkId
+    );
+    if (network && !isAddress(address, network.addressSystem)) {
+      return json(res, {
+        status: 400,
+        message: `Invalid address for network ${network.name}`,
+      });
+    }
+
+    const cache = getCache();
+    const startDate = Date.now();
+    console.log(`Running fetcher: ${fetcherId} for ${address}`);
+
+    const result = await runFetcher(address, fetcher, cache);
+
+    const duration = ((Date.now() - startDate) / 1000).toFixed(2);
+    return json(res, {
+      status: 200,
+      message: `Fetcher completed in ${duration}s`,
+      data: {
+        address,
+        network: fetcher.networkId,
+        elements: result.elements,
+        count: result.elements.length,
+      },
+    });
+  } catch (exception) {
+    return json(res, {
+      status: 500,
+      message: 'Internal Server Error',
+      exception,
+    });
+  }
+});
+
+/**
+ * Get full portfolio for a Solana wallet
+ * Runs all Solana fetchers and aggregates results
+ */
+api.get('/portfolio/:address', async (req, res) => {
+  try {
+    const { address } = req.params;
+
+    // Validate Solana address
+    if (!isAddress(address, 'solana')) {
+      return json(res, {
+        status: 400,
+        message: 'Invalid Solana address',
+      });
+    }
+
+    const cache = getCache();
+    const startDate = Date.now();
+    console.log(`Fetching portfolio for: ${address}`);
+
+    // Get all Solana fetchers
+    const solanaFetchers = fetchers.filter(
+      (f) => f.networkId === NetworkId.solana
+    );
+
+    const allElements = [];
+    const errors: { fetcherId: string; error: string }[] = [];
+
+    // Run all Solana fetchers
+    for (const fetcher of solanaFetchers) {
+      try {
+        const result = await runFetcher(address, fetcher, cache);
+        allElements.push(...result.elements);
+      } catch (e) {
+        errors.push({
+          fetcherId: fetcher.id,
+          error: e instanceof Error ? e.message : String(e),
+        });
+      }
+    }
+
+    const duration = ((Date.now() - startDate) / 1000).toFixed(2);
+    return json(res, {
+      status: 200,
+      message: `Portfolio fetched in ${duration}s`,
+      data: {
+        address,
+        network: 'solana',
+        elements: allElements,
+        totalElements: allElements.length,
+        errors: errors.length > 0 ? errors : undefined,
+      },
+    });
+  } catch (exception) {
+    return json(res, {
+      status: 500,
+      message: 'Internal Server Error',
+      exception,
+    });
   }
 });
 
@@ -125,4 +258,13 @@ app.use('/run', api);
 
 app.listen(port, host, () => {
   console.log(`[ ready ] http://${host}:${port}`);
+  console.log(`Solana Portfolio Tracker API v1.0.0`);
+  console.log(`Endpoints:`);
+  console.log(`  GET /run/health              - Healthcheck`);
+  console.log(`  GET /run/platforms            - List platforms`);
+  console.log(`  GET /run/jobs                 - List jobs`);
+  console.log(`  GET /run/jobs/:id             - Run a job`);
+  console.log(`  GET /run/fetchers             - List fetchers`);
+  console.log(`  GET /run/fetcher/:id/:addr    - Run a fetcher`);
+  console.log(`  GET /run/portfolio/:address   - Get full portfolio`);
 });

@@ -1,4 +1,4 @@
-import { ID } from '../../utils/sui/types/id';
+import { ID } from '../../utils/solana/types/id';
 import { Custody } from './structs';
 
 export type Receipt = {

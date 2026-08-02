@@ -3,29 +3,17 @@ import {
   NetworkIdType,
   TokenPrice,
   TokenPriceSource,
-  aptosNativeAddress,
   coingeckoSourceId,
   formatTokenAddress,
-  seiNativeAddress,
   solanaNativeAddress,
   solanaNativeWrappedAddress,
-  suiNativeAddress,
 } from '@sonarwatch/portfolio-core';
 import { walletTokensPlatform } from '../../plugins/tokens/constants';
 import getSourceWeight from './getSourceWeight';
-import { usdcSuiType, wUsdcSuiType } from '../sui/constants';
 import { minimumReserveValue } from './constants';
 import { usdcSolanaMint } from '../solana';
 
 export const defaultAcceptedPairs = new Map<NetworkIdType, string[]>([
-  [
-    NetworkId.sei,
-    [
-      seiNativeAddress,
-      'ibc/ED07A3391A112B175915CD8FAF43A2DA8E4790EDE12566649D0C2F97716B8518', // OSMO
-      'factory/sei189adguawugk3e55zn63z8r9ll29xrjwca636ra7v7gxuzn98sxyqwzt47l/Hq4tuDzhRBnxw3tFA5n6M52NVMVcC19XggbyDiJKCD6H', // USDCet
-    ].map((a) => formatTokenAddress(a, NetworkId.sei)),
-  ],
   [
     NetworkId.solana,
     [
@@ -35,24 +23,6 @@ export const defaultAcceptedPairs = new Map<NetworkIdType, string[]>([
       'Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB', // USDT
       '2b1kV6DkPAnxd5ixfnxCpjxmKwqjjaYmCZfHsFu24GXo', // PYUSD
     ].map((a) => formatTokenAddress(a, NetworkId.solana)),
-  ],
-  [
-    NetworkId.aptos,
-    [
-      aptosNativeAddress,
-      '0x5e156f1207d0ebfa19a9eeff00d62a282278fb8719f4fab3a586a0a2c0fffbea::coin::T', // USDCet
-      '0x6f986d146e4a90b828d8c12c14b6f4e003fdff11a8eecceceb63744363eaac01::mod_coin::MOD', // MOD (Move Dollar)
-    ].map((a) => formatTokenAddress(a, NetworkId.aptos)),
-  ],
-  [
-    NetworkId.sui,
-    [
-      suiNativeAddress,
-      '0x2::sui::SUI',
-      wUsdcSuiType, // USDCet
-      '0xc060006111016b8a020ad5b33834984a437aaa7d3c74c18e09a95d48aceab08c::coin::COIN', // USDCet
-      usdcSuiType, // native USDC
-    ].map((a) => formatTokenAddress(a, NetworkId.sui)),
   ],
 ]);
 
