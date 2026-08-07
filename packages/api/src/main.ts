@@ -14,6 +14,23 @@ import { resolve } from 'path';
 import { json } from './utils';
 import { allPlatformIds } from '@sonarwatch/portfolio-plugins';
 
+const tokenSymbols: Record<string, string> = {
+  So11111111111111111111111111111111111111112: 'SOL',
+  '11111111111111111111111111111111': 'SOL',
+  EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v: 'USDC',
+  Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB: 'USDT',
+  mSoLzYCxHdYgdzU16g5QSh3i5K3z3KZK7ytfqcJm7So: 'mSOL',
+  stSoLrzCxHdYgdzU16g5QSh3i5K3z3KZK7ytfqcJm7So: 'stSOL',
+  '7dHbWXmci3dT8UFYWYZweBLXgycu7Y3iL6trKn1Y7ARj': 'stSOL',
+  DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263: 'BONK',
+  JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN: 'JUP',
+  '4k3Dyjzvzp8eMZWUXbBCjEvwSkkk59S5iCNLY3QrkX6R': 'RAY',
+  SRMuApVNdxXokk5GT7XD5cUUgXMBCoAz2LHeuAoKWRt: 'SRM',
+  AGFEad2et2ZJif9jaGDMi8oTNvNM18GehXe2bFxr93yZ: 'FIDA',
+  '9n4nbM7ZfLUiEk5Ka2yCHR1EYmLGYMYzH8CfZVw9YmC': 'BTC (Portal)',
+  '2FPyTwcZLUg1MDrwsyoP4D6s1tM6hAkTAxj3ANVCDIET': 'ETH (Portal)',
+};
+
 dotenv.config({ path: resolve(__dirname, '../../.env') });
 
 const host = process.env['HOST'] ?? '0.0.0.0';
@@ -235,6 +252,39 @@ api.get('/portfolio/:address', async (req, res) => {
     }
 
     const duration = ((Date.now() - startDate) / 1000).toFixed(2);
+
+    // Compute totalValue and add name to each element
+    let totalValue = 0;
+    const enrichedElements = allElements.map((el) => {
+      const value = el.value ?? 0;
+      totalValue += value;
+
+      // Derive name from assets
+      let name = el.platformId;
+      const d = el.data as any;
+      if (d?.assets?.length > 0) {
+        const first = d.assets[0];
+        const addr = first.data?.address;
+        if (addr && tokenSymbols[addr]) name = tokenSymbols[addr];
+        else if (first.data?.symbol) name = first.data.symbol;
+        else if (first.data?.name) name = first.data.name;
+        else if (addr) name = String(addr).slice(0, 8) + '...';
+      }
+      if (d?.liquidities?.length > 0) {
+        const liq = d.liquidities[0];
+        if (liq.assets?.[0]?.data?.address) {
+          const symbols = liq.assets.map((a: any) => {
+            const addr = a.data?.address;
+            if (addr && tokenSymbols[addr]) return tokenSymbols[addr];
+            return a.data?.symbol || (addr ? String(addr).slice(0, 6) + '...' : '?');
+          }).filter(Boolean);
+          if (symbols.length) name = symbols.join(' / ');
+        }
+      }
+
+      return { ...el, name };
+    });
+
     return json(res, {
       status: 200,
       message: `Portfolio fetched in ${duration}s`,
@@ -242,8 +292,9 @@ api.get('/portfolio/:address', async (req, res) => {
         address,
         network: 'solana',
         allPlatformsIncluded: true,
-        elements: allElements,
-        totalElements: allElements.length,
+        totalValue,
+        totalElements: enrichedElements.length,
+        elements: enrichedElements,
         allPlatforms: allPlatformIds,
         platformsCount: allPlatformIds.length,
         errors: errors.length > 0 ? errors : undefined,
